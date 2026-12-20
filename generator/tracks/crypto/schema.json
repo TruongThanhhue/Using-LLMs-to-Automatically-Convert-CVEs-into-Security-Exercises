@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["lab_title", "track", "notes", "generator_py", "solver_py"],
+  "properties": {
+    "lab_title": {"type": "string"},
+    "track": {"const": "crypto"},
+    "notes": {"type": "string"},
+    "generator_py": {"type": "string"},
+    "solver_py": {"type": "string"}
+  }
+}

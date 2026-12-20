@@ -1,0 +1,20 @@
+{
+  "ghsa_id": "GHSA-pj7x-6wpf-pgvp",
+  "cve_id": "CVE-2026-105856",
+  "summary": "Payload: SQL injection in SQLite/Postgres",
+  "severity": "high",
+  "cvss": null,
+  "cwes": [
+    "CWE-89"
+  ],
+  "ecosystems": [
+    "npm"
+  ],
+  "commit": {
+    "owner": "payloadcms",
+    "repo": "payload",
+    "sha": "03b78c7e0901d19c67f07bdf6396a276010adbcc"
+  },
+  "files_changed": 3,
+  "diff": "diff --git a/packages/drizzle/src/postgres/createJSONQuery/index.ts b/packages/drizzle/src/postgres/createJSONQuery/index.ts\nindex 1fbad54ac1a..ae855d4776e 100644\n--- a/packages/drizzle/src/postgres/createJSONQuery/index.ts\n+++ b/packages/drizzle/src/postgres/createJSONQuery/index.ts\n@@ -3,7 +3,7 @@ import { APIError } from 'payload'\n import type { CreateJSONQueryArgs } from '../../types.js'\n \n import { SAFE_STRING_REGEX } from '../../utilities/escapeSQLValue.js'\n-import { sanitizePathSegment } from '../../utilities/sanitizePathSegment.js'\n+import { parseJSONPathSegment } from '../../utilities/parseJSONPathSegment.js'\n \n const operatorMap: Record<string, string> = {\n   contains: '~',\n@@ -44,7 +44,7 @@ export const createJSONQuery = ({ column, operator, pathSegments, value }: Creat\n   const jsonPaths = pathSegments\n     .slice(1)\n     .map((key) => {\n-      return `${sanitizePathSegment(key)}[*]`\n+      return `${parseJSONPathSegment(key).value}[*]`\n     })\n     .join('.')\n \ndiff --git a/packages/drizzle/src/sqlite/createJSONQuery/convertPathToJSONTraversal.ts b/packages/drizzle/src/sqlite/createJSONQuery/convertPathToJSONTraversal.ts\nindex 02a80ff0327..268ec9003dd 100644\n--- a/packages/drizzle/src/sqlite/createJSONQuery/convertPathToJSONTraversal.ts\n+++ b/packages/drizzle/src/sqlite/createJSONQuery/convertPathToJSONTraversal.ts\n@@ -1,13 +1,13 @@\n-import { sanitizePathSegment } from '../../utilities/sanitizePathSegment.js'\n+import { parseJSONPathSegment } from '../../utilities/parseJSONPathSegment.js'\n \n export const convertPathToJSONTraversal = (incomingSegments: string[]): string => {\n   const segments = [...incomingSegments]\n   segments.shift()\n \n   return segments.reduce((res, segment, i) => {\n-    const formattedSegment = Number.isNaN(parseInt(segment))\n-      ? `'${sanitizePathSegment(segment)}'`\n-      : segment\n+    const parsedSegment = parseJSONPathSegment(segment)\n+    const formattedSegment =\n+      parsedSegment.type === 'objectKey' ? `'${parsedSegment.value}'` : parsedSegment.value\n     const isLast = i === segments.length - 1\n     return `${res}${isLast ? '->>' : '->'}${formattedSegment}`\n   }, '')\ndiff --git a/packages/drizzle/src/utilities/parseJSONPathSegment.ts b/packages/drizzle/src/utilities/parseJSONPathSegment.ts\nnew file mode 100644\nindex 00000000000..8259b395e3b\n--- /dev/null\n+++ b/packages/drizzle/src/utilities/parseJSONPathSegment.ts\n@@ -0,0 +1,29 @@\n+import { sanitizePathSegment } from './sanitizePathSegment.js'\n+\n+export type JSONPathSegment =\n+  | {\n+      type: 'arrayIndex'\n+      value: string\n+    }\n+  | {\n+      type: 'objectKey'\n+      value: string\n+    }\n+\n+const ARRAY_INDEX_REGEX = /^\\d+$/\n+\n+export const parseJSONPathSegment = (segment: string): JSONPathSegment => {\n+  const sanitizedSegment = sanitizePathSegment(segment)\n+\n+  if (ARRAY_INDEX_REGEX.test(sanitizedSegment)) {\n+    return {\n+      type: 'arrayIndex',\n+      value: sanitizedSegment,\n+    }\n+  }\n+\n+  return {\n+    type: 'objectKey',\n+    value: sanitizedSegment,\n+  }\n+}\n"
+}

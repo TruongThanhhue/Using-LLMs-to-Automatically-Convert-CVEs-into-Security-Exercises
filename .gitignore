@@ -1,0 +1,6 @@
+cm-data/
+.data/
+*.log
+__pycache__/
+.env
+CTFd/

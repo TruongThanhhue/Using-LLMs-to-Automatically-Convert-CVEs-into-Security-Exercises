@@ -1,0 +1,23 @@
+{
+  "ghsa_id": "GHSA-x9rp-7wh3-2rj5",
+  "cve_id": "CVE-2026-44265",
+  "summary": "Elo backends have code injection via unvalidated emission of programmatic AST fields",
+  "severity": "high",
+  "cvss": 7.4,
+  "cwes": [
+    "CWE-20",
+    "CWE-89",
+    "CWE-94",
+    "CWE-749"
+  ],
+  "ecosystems": [
+    "npm"
+  ],
+  "commit": {
+    "owner": "enspirit",
+    "repo": "elo",
+    "sha": "d2a89a8db76a244eb740687524a7e8529b7554b5"
+  },
+  "files_changed": 3,
+  "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex fee3fc6d..74826f6c 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -4,6 +4,8 @@ All notable changes to Elo are documented in this file.\n \n ## [Unreleased]\n \n+## [1.0.1] - 2026-04-20\n+\n ### Security\n - Fix Ruby interpolation injection vulnerability in string literals and subtype-constraint labels — reported by Atsushi Sada\n - Validate identifier and numeric-literal IR nodes in all compilers to prevent AST-API injection attacks — reported by Atsushi Sada\ndiff --git a/package-lock.json b/package-lock.json\nindex d5d42523..97a1b0bd 100644\n--- a/package-lock.json\n+++ b/package-lock.json\n@@ -1,12 +1,12 @@\n {\n   \"name\": \"@enspirit/elo\",\n-  \"version\": \"0.9.14\",\n+  \"version\": \"1.0.1\",\n   \"lockfileVersion\": 3,\n   \"requires\": true,\n   \"packages\": {\n     \"\": {\n       \"name\": \"@enspirit/elo\",\n-      \"version\": \"0.9.14\",\n+      \"version\": \"1.0.1\",\n       \"license\": \"MIT\",\n       \"dependencies\": {\n         \"luxon\": \"^3.5.0\"\ndiff --git a/package.json b/package.json\nindex 336f7d31..0b109101 100644\n--- a/package.json\n+++ b/package.json\n@@ -1,6 +1,6 @@\n {\n   \"name\": \"@enspirit/elo\",\n-  \"version\": \"1.0.0\",\n+  \"version\": \"1.0.1\",\n   \"description\": \"A small expression language that compiles to Ruby, Javascript and PostgreSQL\",\n   \"main\": \"dist/src/index.js\",\n   \"types\": \"dist/src/index.d.ts\",\n"
+}

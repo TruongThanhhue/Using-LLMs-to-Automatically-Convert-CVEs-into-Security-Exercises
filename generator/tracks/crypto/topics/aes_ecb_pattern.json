@@ -1,0 +1,6 @@
+{
+  "topic": "AES-ECB rò rỉ cấu trúc do thiếu chaining",
+  "difficulty": "easy",
+  "concept": "Dữ liệu mã hoá bằng AES chế độ ECB với các khối 16 byte lặp lại trong bản rõ (flag nối thêm phần đệm có mẫu lặp), khiến các khối ciphertext giống nhau khi khối bản rõ giống nhau, lộ cấu trúc hoặc vị trí ranh giới của flag.",
+  "expected_public_files": ["ciphertext.hex"]
+}

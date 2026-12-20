@@ -1,0 +1,20 @@
+{
+  "ghsa_id": "GHSA-p7cw-whjw-crcm",
+  "cve_id": "CVE-2026-94598",
+  "summary": "NukeViet CMS: Stored XSS via internal marker injection in iframe srcdoc sanitization",
+  "severity": "high",
+  "cvss": 8.2,
+  "cwes": [
+    "CWE-79"
+  ],
+  "ecosystems": [
+    "composer"
+  ],
+  "commit": {
+    "owner": "nukeviet",
+    "repo": "nukeviet",
+    "sha": "13d83ff45072730d10de89195da2154c896d6968"
+  },
+  "files_changed": 2,
+  "diff": "diff --git a/CHANGELOG.txt b/CHANGELOG.txt\nindex d159a44fde..15b8c015fe 100644\n--- a/CHANGELOG.txt\n+++ b/CHANGELOG.txt\n@@ -1,6 +1,7 @@\n CHANGE LOG: NUKEVIET CMS\n http://nukeviet.vn\n NUKEVIET 4.5.12\n+- Fix stored XSS via internal marker injection in iframe srcdoc. Thanks Thế from GitHub @Pbat6\n - Fix RCE via image upload bypass chain. Thanks CAN QUANG HIEU from GitHub @canhieu\n - Fix a security vulnerability in the SVG file upload. Thanks Nguyễn Huy Hoàng from GitHub @hoanggxyuuki\n - Fix SSRF vulnerabilities in the upload functions, the Image class, and sitemap ping. Thanks canhieu from GitHub @canhieu.\ndiff --git a/vendor/vinades/nukeviet/Core/Request.php b/vendor/vinades/nukeviet/Core/Request.php\nindex e92aa22722..64e5566c3a 100644\n--- a/vendor/vinades/nukeviet/Core/Request.php\n+++ b/vendor/vinades/nukeviet/Core/Request.php\n@@ -162,6 +162,11 @@ class Request\n      */\n     protected $htmlContentAttributes = ['srcdoc'];\n \n+    /**\n+     * Các tags cho phép theo cấu hình, dùng để lọc nội dung HTML trong attribute (VD: srcdoc)\n+     */\n+    private $allowedHtmlTags = [];\n+\n     /**\n      * Các attr bị cấm, sẽ bị lọc bỏ.\n      * - Tất cả các arrt bắt đầu bằng on\n@@ -251,6 +256,7 @@ public function __construct($config, $ip, $nv_Server = false)\n     {\n         if (isset($config['allowed_html_tags']) and is_array($config['allowed_html_tags'])) {\n             $this->disabletags = array_diff($this->disabletags, $config['allowed_html_tags']);\n+            $this->allowedHtmlTags = array_values(array_filter(array_map('strtolower', array_map('trim', $config['allowed_html_tags']))));\n         }\n         if (!empty($config['allow_request_mods'])) {\n             if (!is_array($config['allow_request_mods'])) {\n@@ -821,6 +827,11 @@ private function filterAttr($attrSet, $tagName, &$isvalid)\n                     if (!$htmlValid) {\n                         $isvalid = false;\n                     }\n+\n+                    // Lọc tiếp thẻ html trong attribute\n+                    if (!empty($this->allowedHtmlTags)) {\n+                        $filteredHtml = strip_tags($filteredHtml, '<' . implode('><', $this->allowedHtmlTags) . '>');\n+                    }\n                     $attrSubSet[1] = htmlspecialchars($filteredHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8');\n                     $newSet[] = $attrSubSet[0] . '=[@{' . $attrSubSet[1] . '}@]';\n                     continue;\n@@ -924,6 +935,14 @@ private function filterAttr($attrSet, $tagName, &$isvalid)\n      */\n     private function filterTags($source, &$isvalid = true)\n     {\n+        /*\n+         * Mã hóa toàn bộ [ ] trong dữ liệu đầu vào để không thể tạo ra các chuỗi đánh dấu nội bộ\n+         * {@[ ]@} [@{ }@], kể cả khi ghép với chuỗi đánh dấu do hàm này sinh ra.\n+         * Nếu không, cuối hàm chúng bị chuyển thành < > \" mà không qua bước lọc\n+         * (VD: srcdoc=\"{@&#91;img src=x onerror=alert(1)&#93;@}\" sau khi giải mã entity)\n+         */\n+        $source = str_replace(['[', ']'], ['&#91;', '&#93;'], $source);\n+\n         $checkInvalid = 0;\n         $source = preg_replace('/\\<\\s*s\\s*c\\s*r\\s*i\\s*p\\s*t([^\\>]*)\\>(.*)\\<\\s*\\/\\s*s\\s*c\\s*r\\s*i\\s*p\\s*t\\s*\\>/isU', '', $source, -1, $checkInvalid);\n         if ($checkInvalid > 0) {\n"
+}

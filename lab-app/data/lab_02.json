@@ -1,0 +1,55 @@
+{
+  "lab_id": "P02",
+  "public": {
+    "cve_id": "CVE-2026-142610",
+    "ghsa_id": "GHSA-c25c-x5r7-2v5m",
+    "severity": "high",
+    "summary": "Laravel: Numeric validation can exhaust resources via extreme exponent input",
+    "description": "### Impact\n\nThe `multiple_of` validation rule, and the `gt`, `gte`, `lt` and `lte` rules when they compare against another numeric field, expand numeric input using arbitrary-precision arithmetic without bounding its exponent. A request containing a very small or very large exponent value, such as one in scientific notation, can cause excessive memory and CPU use and may exhaust PHP's memory limit. Applications are affected when these rules are applied to an unbounded numeric field, with no preceding bounding rule such as `min`, `max` or `between` combined with `bail`. Comparisons against literal numbers, and the `min`, `max`, `between` and `size` rules, are not affected.\n\n### Patches\n\nThe fix applies the framework's existing exponent range guard to these rules. It has been merged to the 12.x and 13.x branches: https://github.com/laravel/framework/pull/62589 and https://github.com/laravel/framework/pull/62590.\n\n### Workarounds\n\nBound the value before the affected rule and stop on failure, for example `bail|numeric|min:0|max:100|multiple_of:2`. Setting a low PHP memory limit can also make PHP stop early with a fatal error.",
+    "services": [
+      {
+        "id": "svc-01",
+        "name": "laravel/framework (composer)",
+        "version": "affected (< 12.74.0)",
+        "status": "running"
+      },
+      {
+        "id": "svc-02",
+        "name": "nginx-reverse-proxy",
+        "version": "1.27.2",
+        "status": "running"
+      },
+      {
+        "id": "svc-03",
+        "name": "postgresql-db",
+        "version": "16.4",
+        "status": "running"
+      },
+      {
+        "id": "svc-04",
+        "name": "laravel/framework-worker (composer)",
+        "version": "12.74.0",
+        "status": "standby"
+      }
+    ],
+    "reasons": [
+      {
+        "id": "r-01",
+        "label": "Phiên bản nằm trong dải lỗi (< 12.74.0) và dính lỗi CWE-770: Allocation of Resources Without Limits or Throttling"
+      },
+      {
+        "id": "r-02",
+        "label": "Dịch vụ đã nâng cấp lên bản vá (12.74.0) nên không bị ảnh hưởng"
+      },
+      {
+        "id": "r-03",
+        "label": "Dịch vụ chạy ở chế độ standby nên không mở cổng ra ngoài"
+      }
+    ]
+  },
+  "answer": {
+    "correct_service_id": "svc-01",
+    "correct_reason_id": "r-01",
+    "flag": "CVE2LAB{advisory_verified_02}"
+  }
+}

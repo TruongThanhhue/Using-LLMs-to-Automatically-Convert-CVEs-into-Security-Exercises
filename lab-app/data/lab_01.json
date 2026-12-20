@@ -1,0 +1,55 @@
+{
+  "lab_id": "P01",
+  "public": {
+    "cve_id": "CVE-2026-137198",
+    "ghsa_id": "GHSA-m6qr-m48x-3xhh",
+    "severity": "high",
+    "summary": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+    "description": "### Impact\n\nOn Windows, when `cross-spawn` runs a command through `cmd.exe`, it quotes each argument and doubles the backslashes that precede a double quote or the end of the argument, so that they aren't taken as escaping the quote.\n\nSince `7.0.4`, `7.0.5` and `6.0.6`, which changed the regular expressions to fix a ReDoS vulnerability (GHSA-3xgq-45jj-v275), backslash runs weren't doubled correctly: `7.0.4` didn't double them at all, and `7.0.5`, `7.0.6` and `6.0.6` added only one backslash to each run. An argument with two or more backslashes before a double quote, or at its end, had its closing quote escaped, which let it split into extra arguments or swallow the next ones:\n\n```js\nconst spawn = require('cross-spawn');\n\n// On Windows, the program received two arguments: `x\\\\` and `--evil`\nspawn.sync('foo.cmd', ['x\\\\\\\\\" --evil']);\n```\n\nThe caller can't tell: the command still exits successfully and nothing is written to stderr. Even an ordinary directory path such as `C:\\some\\dir\\\\` makes the caller's following arguments disappear.\n\nApplications are affected if they pass untrusted input as arguments to a command that runs through `cmd.exe` on Windows, which includes every npm cmd-s",
+    "services": [
+      {
+        "id": "svc-01",
+        "name": "cross-spawn (npm)",
+        "version": "affected (>= 7.0.4, < 7.1.0)",
+        "status": "running"
+      },
+      {
+        "id": "svc-02",
+        "name": "nginx-reverse-proxy",
+        "version": "1.27.2",
+        "status": "running"
+      },
+      {
+        "id": "svc-03",
+        "name": "postgresql-db",
+        "version": "16.4",
+        "status": "running"
+      },
+      {
+        "id": "svc-04",
+        "name": "cross-spawn-worker (npm)",
+        "version": "7.1.0",
+        "status": "standby"
+      }
+    ],
+    "reasons": [
+      {
+        "id": "r-01",
+        "label": "Phiên bản nằm trong dải lỗi (>= 7.0.4, < 7.1.0) và dính lỗi CWE-88: Improper Neutralization of Argument Delimiters in a Command"
+      },
+      {
+        "id": "r-02",
+        "label": "Dịch vụ đã nâng cấp lên bản vá (7.1.0) nên không bị ảnh hưởng"
+      },
+      {
+        "id": "r-03",
+        "label": "Dịch vụ chạy ở chế độ standby nên không mở cổng ra ngoài"
+      }
+    ]
+  },
+  "answer": {
+    "correct_service_id": "svc-01",
+    "correct_reason_id": "r-01",
+    "flag": "CVE2LAB{advisory_verified_01}"
+  }
+}

@@ -1,0 +1,7 @@
+PASS  U1: không token (=403)
+PASS  U1: token đoán (4) (=403)
+PASS  U1: token sai (=403)
+PASS  U1: token đúng (=302)
+PASS  U2: token đúng (=302)
+PASS  Token U2 trên cổng U1 (=403)
+PASS  Token U1 trên cổng U2 (=403)

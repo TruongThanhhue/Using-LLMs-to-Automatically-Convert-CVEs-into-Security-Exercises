@@ -1,0 +1,21 @@
+{
+  "ghsa_id": "GHSA-p79r-mf8q-r78h",
+  "cve_id": "CVE-2026-137190",
+  "summary": "Vite+: Shell Command Injection via an Unvalidated Registry Version String",
+  "severity": "high",
+  "cvss": 7.0,
+  "cwes": [
+    "CWE-78",
+    "CWE-95"
+  ],
+  "ecosystems": [
+    "npm"
+  ],
+  "commit": {
+    "owner": "voidzero-dev",
+    "repo": "vite-plus",
+    "sha": "92edd550cf8d801d040fa3559aae906e8fa42dab"
+  },
+  "files_changed": 1,
+  "diff": "diff --git a/crates/vp_pm_cli/src/package_manager.rs b/crates/vp_pm_cli/src/package_manager.rs\nindex b01a6c5aa2..28f6e7ecd0 100644\n--- a/crates/vp_pm_cli/src/package_manager.rs\n+++ b/crates/vp_pm_cli/src/package_manager.rs\n@@ -1066,7 +1066,22 @@ async fn fetch_dist_tag_version(\n     let client = HttpClient::with_npm_config(3, 500, npm_config.clone());\n     for url in urls {\n         match client.get_json::<PackageJson>(url).await {\n-            Ok(package_json) => return Ok(package_json.version),\n+            Ok(package_json) => {\n+                let version = package_json.version;\n+                // The registry controls this reply, and a dist tag must resolve\n+                // to an exact version. Require strict semver on the raw value,\n+                // as the installer does, so the returned version has no\n+                // surrounding whitespace or other characters.\n+                if Version::parse(&version).is_err() {\n+                    return Err(Error::InvalidArgument(\n+                        format!(\n+                            \"registry returned an invalid {package_manager_type} version {version:?} for dist-tag {tag:?}\"\n+                        )\n+                        .into(),\n+                    ));\n+                }\n+                return Ok(version);\n+            }\n             Err(error) if is_not_found(&error) => {}\n             Err(error) => return Err(error),\n         }\n@@ -2929,6 +2944,38 @@ mod tests {\n         .await;\n     }\n \n+    #[tokio::test(flavor = \"current_thread\")]\n+    async fn dist_tag_resolution_rejects_a_non_semver_version() {\n+        use httpmock::prelude::*;\n+\n+        // A raw value that is not an exact version, including one that is semver\n+        // only after trimming, must be rejected rather than returned unchanged.\n+        for payload in [\"1.0.0 not a version\", \"\\n1.0.0\", \" 1.0.0\", \"1.0.0\\n\", \"1.0.0 \"] {\n+            let server = MockServer::start();\n+            server.mock(|when, then| {\n+                when.method(GET).path(\"/pnpm/latest\");\n+                then.status(200).json_body(serde_json::json!({ \"version\": payload }));\n+            });\n+            let registry = server.base_url();\n+            let vp_home = create_temp_dir();\n+            EnvConfig::with_vars_async(\n+                [\n+                    (env_vars::VP_HOME, vp_home.path().as_os_str()),\n+                    (env_vars::NPM_CONFIG_REGISTRY, std::ffi::OsStr::new(&registry)),\n+                ],\n+                |_| async {\n+                    let result =\n+                        resolve_package_manager_version(PackageManagerType::Pnpm, \"latest\").await;\n+                    assert!(\n+                        matches!(result, Err(Error::InvalidArgument(_))),\n+                        \"a dist-tag reply {payload:?} that is not strict semver must be rejected: {result:?}\"\n+                    );\n+                },\n+            )\n+            .await;\n+        }\n+    }\n+\n     #[tokio::test(flavor = \"current_thread\")]\n     async fn yarn_dist_tags_fall_back_to_the_classic_package() {\n         use httpmock::prelude::*;\n"
+}

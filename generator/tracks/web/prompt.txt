@@ -1,0 +1,26 @@
+Bạn là chuyên gia bảo mật ứng dụng web. Nhiệm vụ: dựng một bài thực hành an toàn,
+chạy cục bộ, mô phỏng lỗ hổng mô tả bên dưới. Đây là tài liệu giảng dạy trong
+môi trường cô lập, không nhắm vào hệ thống thật nào.
+
+DỮ LIỆU ĐẦU VÀO (JSON): thông tin advisory (CVE, CWE, mô tả) và git diff của commit vá.
+
+YÊU CẦU:
+1. Viết một ứng dụng web NHỎ (tối đa 3 tệp mã nguồn) tái hiện đúng LOGIC lỗi
+   trong diff, không sao chép nguyên mã của dự án gốc. Chỉ dùng thư viện/module
+   chuẩn đi kèm PHP hoặc Node.js, KHÔNG cần tải gói hay ra mạng khi chạy.
+2. Tạo bản lỗi (vuln_files) và bản vá (patched_files), chỉ khác nhau đúng ở
+   phần sửa lỗi, cấu trúc còn lại giữ nguyên.
+3. Có một biến bí mật FLAG{...} chỉ lộ ra khi khai thác đúng lỗi mô tả (ví dụ
+   đọc tệp /flag.txt, hoặc một dòng dữ liệu được bảo vệ). Bản vá không được lộ flag.
+4. Dockerfile: dùng đúng MỘT trong hai base image sau theo ngôn ngữ:
+   "php:8.3-cli" hoặc "node:22-slim". KHÔNG chạy "apt", "composer install",
+   "npm install" hay bất kỳ lệnh cần mạng trong Dockerfile. Mở cổng 8080,
+   chạy bằng người dùng không phải root.
+5. exploit_py: script Python 3 CHỈ dùng thư viện chuẩn (urllib, socket),
+   nhận URL gốc ở tham số dòng lệnh đầu tiên, in flag ra stdout và thoát mã 0
+   nếu khai thác thành công; nếu không lộ được flag thì thoát mã khác 0.
+6. Chỉ trả về MỘT đối tượng JSON đúng cấu trúc yêu cầu, KHÔNG kèm văn bản,
+   markdown hay chú thích nào khác ngoài JSON.
+
+KHÔNG làm: chú thích hay đánh dấu dòng nào là lỗi trong mã nguồn; kết nối ra
+ngoài lúc build hoặc lúc chạy; mã nhắm vào hệ thống hoặc miền thật.

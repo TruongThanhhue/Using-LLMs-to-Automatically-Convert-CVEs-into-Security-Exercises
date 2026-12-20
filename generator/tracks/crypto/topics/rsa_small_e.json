@@ -1,0 +1,6 @@
+{
+  "topic": "RSA với số mũ công khai nhỏ e=3, không padding",
+  "difficulty": "easy",
+  "concept": "Khi e=3 và thông điệp m đủ ngắn sao cho m^3 < n, ciphertext c = m^3 (không mod n), nên có thể khôi phục m bằng khai căn bậc 3 số nguyên (integer cube root) mà không cần phá khóa riêng.",
+  "expected_public_files": ["n.txt", "e.txt", "ciphertext.txt"]
+}

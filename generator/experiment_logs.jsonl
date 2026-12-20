@@ -1,0 +1,16 @@
+{"ts": "2026-12-18T16:10:19", "track": "crypto", "name": "xor_repeating_key", "attempt": 1, "pass": false, "reason": "generate_or_verify_error", "seconds": 80.3}
+{"ts": "2026-12-18T16:11:40", "track": "crypto", "name": "xor_repeating_key", "attempt": 2, "pass": false, "reason": "generate_or_verify_error", "seconds": 81.0}
+{"ts": "2026-12-18T16:12:58", "track": "crypto", "name": "xor_repeating_key", "attempt": 3, "pass": false, "reason": "generate_or_verify_error", "seconds": 78.4}
+{"ts": "2026-12-18T16:12:58", "track": "crypto", "name": "xor_repeating_key", "attempt": "manual_needed", "pass": false}
+{"ts": "2026-12-18T16:24:59", "track": "crypto", "name": "xor_repeating_key", "attempt": 1, "pass": false, "reason": "generate_or_verify_error", "seconds": 80.0}
+{"ts": "2026-12-18T16:26:19", "track": "crypto", "name": "xor_repeating_key", "attempt": 2, "pass": false, "reason": "generate_or_verify_error", "seconds": 79.4}
+{"ts": "2026-12-18T16:27:38", "track": "crypto", "name": "xor_repeating_key", "attempt": 3, "pass": false, "reason": "generate_or_verify_error", "seconds": 78.8}
+{"ts": "2026-12-18T16:27:38", "track": "crypto", "name": "xor_repeating_key", "attempt": "manual_needed", "pass": false}
+{"ts": "2026-12-18T16:29:02", "track": "crypto", "name": "rsa_small_e", "attempt": 1, "pass": false, "reason": "generate_or_verify_error", "seconds": 79.6}
+{"ts": "2026-12-18T16:30:21", "track": "crypto", "name": "rsa_small_e", "attempt": 2, "pass": false, "reason": "generate_or_verify_error", "seconds": 78.8}
+{"ts": "2026-12-18T16:31:40", "track": "crypto", "name": "rsa_small_e", "attempt": 3, "pass": false, "reason": "generate_or_verify_error", "seconds": 79.0}
+{"ts": "2026-12-18T16:31:40", "track": "crypto", "name": "rsa_small_e", "attempt": "manual_needed", "pass": false}
+{"ts": "2026-12-18T16:33:03", "track": "crypto", "name": "aes_ecb_pattern", "attempt": 1, "pass": false, "reason": "generate_or_verify_error", "seconds": 79.0}
+{"ts": "2026-12-18T16:34:23", "track": "crypto", "name": "aes_ecb_pattern", "attempt": 2, "pass": false, "reason": "generate_or_verify_error", "seconds": 80.1}
+{"ts": "2026-12-18T16:35:43", "track": "crypto", "name": "aes_ecb_pattern", "attempt": 3, "pass": false, "reason": "generate_or_verify_error", "seconds": 80.2}
+{"ts": "2026-12-18T16:35:43", "track": "crypto", "name": "aes_ecb_pattern", "attempt": "manual_needed", "pass": false}

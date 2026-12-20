@@ -1,0 +1,20 @@
+{
+  "ghsa_id": "GHSA-h57j-5f5m-789v",
+  "cve_id": "CVE-2026-104884",
+  "summary": "contao/core-bundle: Cross-site scripting in the frontend search results",
+  "severity": "medium",
+  "cvss": 5.4,
+  "cwes": [
+    "CWE-79"
+  ],
+  "ecosystems": [
+    "composer"
+  ],
+  "commit": {
+    "owner": "contao",
+    "repo": "contao",
+    "sha": "9519c1049462da35054c114d07efdeecaef32d06"
+  },
+  "files_changed": 1,
+  "diff": "diff --git a/core-bundle/contao/modules/ModuleSearch.php b/core-bundle/contao/modules/ModuleSearch.php\nindex 2ced335f93b..4b8406457b4 100644\n--- a/core-bundle/contao/modules/ModuleSearch.php\n+++ b/core-bundle/contao/modules/ModuleSearch.php\n@@ -235,8 +235,8 @@ protected function compile()\n \t\t\t{\n \t\t\t\t$objTemplate = new FrontendTemplate($this->searchTpl ?: 'search_default');\n \t\t\t\t$objTemplate->setData($arrResult[$i]);\n-\t\t\t\t$objTemplate->href = $arrResult[$i]['url'];\n-\t\t\t\t$objTemplate->link = $arrResult[$i]['title'];\n+\t\t\t\t$objTemplate->href = StringUtil::specialchars($arrResult[$i]['url']);\n+\t\t\t\t$objTemplate->link = StringUtil::specialchars($arrResult[$i]['title']);\n \t\t\t\t$objTemplate->url = StringUtil::specialchars(urldecode($arrResult[$i]['url']), true, true);\n \t\t\t\t$objTemplate->title = StringUtil::specialchars(StringUtil::stripInsertTags($arrResult[$i]['title']));\n \t\t\t\t$objTemplate->relevance = \\sprintf($GLOBALS['TL_LANG']['MSC']['relevance'], number_format($arrResult[$i]['relevance'] / $arrResult[0]['relevance'] * 100, 2) . '%');\n@@ -293,7 +293,7 @@ protected function addImageToTemplateFromSearchResult(array $result, Template $t\n \t\t\t}\n \n \t\t\t$figureMeta = new Metadata(array_filter(array(\n-\t\t\t\tMetadata::VALUE_CAPTION => $v['https://schema.org/primaryImageOfPage']['caption'] ?? null,\n+\t\t\t\tMetadata::VALUE_CAPTION => Input::encodeInput($v['https://schema.org/primaryImageOfPage']['caption'] ?? '', InputEncodingMode::sanitizeHtml),\n \t\t\t\tMetadata::VALUE_TITLE => $v['https://schema.org/primaryImageOfPage']['name'] ?? null,\n \t\t\t\tMetadata::VALUE_ALT => $v['https://schema.org/primaryImageOfPage']['alternateName'] ?? null,\n \t\t\t)));\n"
+}

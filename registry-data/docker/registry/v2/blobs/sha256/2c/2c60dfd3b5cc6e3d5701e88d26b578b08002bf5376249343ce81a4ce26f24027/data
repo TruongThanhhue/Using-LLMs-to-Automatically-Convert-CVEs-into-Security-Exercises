@@ -1,0 +1,6 @@
+name: cve2lab-scenario
+runtime:
+  name: go
+  options:
+    binary: ./main
+description: Dynamic container scenario for CVE2Lab

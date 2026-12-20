@@ -1,0 +1,20 @@
+{
+  "ghsa_id": "GHSA-mrvp-7wmx-5m4h",
+  "cve_id": "CVE-2026-107844",
+  "summary": "Contao: Path traversal in the images controller",
+  "severity": "medium",
+  "cvss": 5.3,
+  "cwes": [
+    "CWE-22"
+  ],
+  "ecosystems": [
+    "composer"
+  ],
+  "commit": {
+    "owner": "contao",
+    "repo": "contao",
+    "sha": "867c055122fdf12220f973f862082037b695b9bd"
+  },
+  "files_changed": 2,
+  "diff": "diff --git a/core-bundle/src/Controller/ImagesController.php b/core-bundle/src/Controller/ImagesController.php\nindex b6f1beb64ed..c2c38a07f6d 100644\n--- a/core-bundle/src/Controller/ImagesController.php\n+++ b/core-bundle/src/Controller/ImagesController.php\n@@ -42,9 +42,15 @@ public function __construct(\n      */\n     public function __invoke(string $path): Response\n     {\n+        $path = Path::join($this->targetDir, $path);\n+\n+        if (!Path::isBasePath($this->targetDir, $path)) {\n+            throw new NotFoundHttpException('Image does not exist');\n+        }\n+\n         try {\n             try {\n-                $image = $this->imageFactory->create(Path::join($this->targetDir, $path));\n+                $image = $this->imageFactory->create($path);\n             } catch (\\InvalidArgumentException $exception) {\n                 throw new NotFoundHttpException($exception->getMessage(), $exception);\n             }\ndiff --git a/core-bundle/tests/Controller/ImagesControllerTest.php b/core-bundle/tests/Controller/ImagesControllerTest.php\nindex 4cfef04c523..82ea6024a9f 100644\n--- a/core-bundle/tests/Controller/ImagesControllerTest.php\n+++ b/core-bundle/tests/Controller/ImagesControllerTest.php\n@@ -101,4 +101,20 @@ public function testReturns404IfImageDoesNotExistOnResize(): void\n \n         $controller('image.jpg');\n     }\n+\n+    public function testReturns404IfImageIsOutsidePath(): void\n+    {\n+        $factory = $this->createMock(ImageFactoryInterface::class);\n+        $factory\n+            ->expects($this->never())\n+            ->method('create')\n+        ;\n+\n+        $resizer = $this->createMock(ResizerInterface::class);\n+        $controller = new ImagesController($factory, $resizer, $this->getFixturesDir().'/images/sub-directory');\n+\n+        $this->expectException(NotFoundHttpException::class);\n+\n+        $controller('../dummy.jpg');\n+    }\n }\n"
+}

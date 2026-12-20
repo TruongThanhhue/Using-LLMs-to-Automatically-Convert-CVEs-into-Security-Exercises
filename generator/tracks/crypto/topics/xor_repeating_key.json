@@ -1,0 +1,6 @@
+{
+  "topic": "XOR với khóa lặp lại (repeating-key XOR) độ dài ngắn",
+  "difficulty": "easy",
+  "concept": "Flag được XOR với một khóa ngắn (4-6 ký tự) lặp lại nhiều lần; vì bản rõ bắt đầu bằng chuỗi dự đoán được ('FLAG{'), có thể suy ra từng byte khóa rồi áp dụng cho toàn bộ ciphertext.",
+  "expected_public_files": ["ciphertext.hex"]
+}

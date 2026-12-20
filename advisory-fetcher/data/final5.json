@@ -1,0 +1,103 @@
+[
+  {
+    "ghsa_id": "GHSA-h746-qpxh-ph7g",
+    "cve_id": "CVE-2026-65973",
+    "summary": "laradocs  Command injection via unescaped Node.js binary path in KaTeX SSR",
+    "severity": "medium",
+    "cvss": 6.4,
+    "cwes": [
+      "CWE-78"
+    ],
+    "ecosystems": [
+      "composer"
+    ],
+    "commit": {
+      "owner": "PeteBishwhip",
+      "repo": "laradocs",
+      "sha": "100cb1e83920b8d3c9d8d53f98712df80df99435"
+    },
+    "files_changed": 1,
+    "diff": "diff --git a/src/Extensions/KatexExtension.php b/src/Extensions/KatexExtension.php\nindex 03724b9..2b89ada 100644\n--- a/src/Extensions/KatexExtension.php\n+++ b/src/Extensions/KatexExtension.php\n@@ -263,7 +263,7 @@ private function spawnNode(string $input): ?string\n         }\n \n         $node = $this->nodeBin ?? 'node';\n-        $cmd = $node . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($input);\n+        $cmd = escapeshellarg($node) . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($input);\n         $descriptors = [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']];\n         $proc = proc_open($cmd, $descriptors, $pipes);\n \n"
+  },
+  {
+    "ghsa_id": "GHSA-p79r-mf8q-r78h",
+    "cve_id": "CVE-2026-137190",
+    "summary": "Vite+: Shell Command Injection via an Unvalidated Registry Version String",
+    "severity": "high",
+    "cvss": 7.0,
+    "cwes": [
+      "CWE-78",
+      "CWE-95"
+    ],
+    "ecosystems": [
+      "npm"
+    ],
+    "commit": {
+      "owner": "voidzero-dev",
+      "repo": "vite-plus",
+      "sha": "92edd550cf8d801d040fa3559aae906e8fa42dab"
+    },
+    "files_changed": 1,
+    "diff": "diff --git a/crates/vp_pm_cli/src/package_manager.rs b/crates/vp_pm_cli/src/package_manager.rs\nindex b01a6c5aa2..28f6e7ecd0 100644\n--- a/crates/vp_pm_cli/src/package_manager.rs\n+++ b/crates/vp_pm_cli/src/package_manager.rs\n@@ -1066,7 +1066,22 @@ async fn fetch_dist_tag_version(\n     let client = HttpClient::with_npm_config(3, 500, npm_config.clone());\n     for url in urls {\n         match client.get_json::<PackageJson>(url).await {\n-            Ok(package_json) => return Ok(package_json.version),\n+            Ok(package_json) => {\n+                let version = package_json.version;\n+                // The registry controls this reply, and a dist tag must resolve\n+                // to an exact version. Require strict semver on the raw value,\n+                // as the installer does, so the returned version has no\n+                // surrounding whitespace or other characters.\n+                if Version::parse(&version).is_err() {\n+                    return Err(Error::InvalidArgument(\n+                        format!(\n+                            \"registry returned an invalid {package_manager_type} version {version:?} for dist-tag {tag:?}\"\n+                        )\n+                        .into(),\n+                    ));\n+                }\n+                return Ok(version);\n+            }\n             Err(error) if is_not_found(&error) => {}\n             Err(error) => return Err(error),\n         }\n@@ -2929,6 +2944,38 @@ mod tests {\n         .await;\n     }\n \n+    #[tokio::test(flavor = \"current_thread\")]\n+    async fn dist_tag_resolution_rejects_a_non_semver_version() {\n+        use httpmock::prelude::*;\n+\n+        // A raw value that is not an exact version, including one that is semver\n+        // only after trimming, must be rejected rather than returned unchanged.\n+        for payload in [\"1.0.0 not a version\", \"\\n1.0.0\", \" 1.0.0\", \"1.0.0\\n\", \"1.0.0 \"] {\n+            let server = MockServer::start();\n+            server.mock(|when, then| {\n+                when.method(GET).path(\"/pnpm/latest\");\n+                then.status(200).json_body(serde_json::json!({ \"version\": payload }));\n+            });\n+            let registry = server.base_url();\n+            let vp_home = create_temp_dir();\n+            EnvConfig::with_vars_async(\n+                [\n+                    (env_vars::VP_HOME, vp_home.path().as_os_str()),\n+                    (env_vars::NPM_CONFIG_REGISTRY, std::ffi::OsStr::new(&registry)),\n+                ],\n+                |_| async {\n+                    let result =\n+                        resolve_package_manager_version(PackageManagerType::Pnpm, \"latest\").await;\n+                    assert!(\n+                        matches!(result, Err(Error::InvalidArgument(_))),\n+                        \"a dist-tag reply {payload:?} that is not strict semver must be rejected: {result:?}\"\n+                    );\n+                },\n+            )\n+            .await;\n+        }\n+    }\n+\n     #[tokio::test(flavor = \"current_thread\")]\n     async fn yarn_dist_tags_fall_back_to_the_classic_package() {\n         use httpmock::prelude::*;\n"
+  },
+  {
+    "ghsa_id": "GHSA-mrvp-7wmx-5m4h",
+    "cve_id": "CVE-2026-107844",
+    "summary": "Contao: Path traversal in the images controller",
+    "severity": "medium",
+    "cvss": 5.3,
+    "cwes": [
+      "CWE-22"
+    ],
+    "ecosystems": [
+      "composer"
+    ],
+    "commit": {
+      "owner": "contao",
+      "repo": "contao",
+      "sha": "867c055122fdf12220f973f862082037b695b9bd"
+    },
+    "files_changed": 2,
+    "diff": "diff --git a/core-bundle/src/Controller/ImagesController.php b/core-bundle/src/Controller/ImagesController.php\nindex b6f1beb64ed..c2c38a07f6d 100644\n--- a/core-bundle/src/Controller/ImagesController.php\n+++ b/core-bundle/src/Controller/ImagesController.php\n@@ -42,9 +42,15 @@ public function __construct(\n      */\n     public function __invoke(string $path): Response\n     {\n+        $path = Path::join($this->targetDir, $path);\n+\n+        if (!Path::isBasePath($this->targetDir, $path)) {\n+            throw new NotFoundHttpException('Image does not exist');\n+        }\n+\n         try {\n             try {\n-                $image = $this->imageFactory->create(Path::join($this->targetDir, $path));\n+                $image = $this->imageFactory->create($path);\n             } catch (\\InvalidArgumentException $exception) {\n                 throw new NotFoundHttpException($exception->getMessage(), $exception);\n             }\ndiff --git a/core-bundle/tests/Controller/ImagesControllerTest.php b/core-bundle/tests/Controller/ImagesControllerTest.php\nindex 4cfef04c523..82ea6024a9f 100644\n--- a/core-bundle/tests/Controller/ImagesControllerTest.php\n+++ b/core-bundle/tests/Controller/ImagesControllerTest.php\n@@ -101,4 +101,20 @@ public function testReturns404IfImageDoesNotExistOnResize(): void\n \n         $controller('image.jpg');\n     }\n+\n+    public function testReturns404IfImageIsOutsidePath(): void\n+    {\n+        $factory = $this->createMock(ImageFactoryInterface::class);\n+        $factory\n+            ->expects($this->never())\n+            ->method('create')\n+        ;\n+\n+        $resizer = $this->createMock(ResizerInterface::class);\n+        $controller = new ImagesController($factory, $resizer, $this->getFixturesDir().'/images/sub-directory');\n+\n+        $this->expectException(NotFoundHttpException::class);\n+\n+        $controller('../dummy.jpg');\n+    }\n }\n"
+  },
+  {
+    "ghsa_id": "GHSA-2756-j7rr-9464",
+    "cve_id": "CVE-2026-59972",
+    "summary": "unzipper: Zip Slip Arbitrary File Write via Sibling-Prefix Path Validation Bypass",
+    "severity": "high",
+    "cvss": 8.1,
+    "cwes": [
+      "CWE-22"
+    ],
+    "ecosystems": [
+      "npm"
+    ],
+    "commit": {
+      "owner": "ZJONSSON",
+      "repo": "node-unzipper",
+      "sha": "dd164d828787396d3b657ec08291dac885c11c87"
+    },
+    "files_changed": 3,
+    "diff": "diff --git a/lib/Open/directory.js b/lib/Open/directory.js\nindex b45059e..53ed12b 100644\n--- a/lib/Open/directory.js\n+++ b/lib/Open/directory.js\n@@ -157,8 +157,9 @@ module.exports = function centralDirectory(source, options) {\n             // to avoid zip slip (writing outside of the destination), we resolve\n             // the target path, and make sure it's nested in the intended\n             // destination, or not extract it otherwise.\n-            const extractPath = path.join(opts.path, entry.path);\n-            if (extractPath.indexOf(opts.path) != 0) {\n+            const extractPath = path.join(opts.path, entry.path.replace(/\\\\/g, '/'));\n+            const rel = path.relative(opts.path, extractPath);\n+            if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) {\n               return;\n             }\n \ndiff --git a/lib/extract.js b/lib/extract.js\nindex 2991c54..18cb4b4 100644\n--- a/lib/extract.js\n+++ b/lib/extract.js\n@@ -21,7 +21,8 @@ function Extract (opts) {\n     // NOTE: Need to normalize to forward slashes for UNIX OS's to properly\n     // ignore the zip slipped file entirely\n     const extractPath = path.join(opts.path, entry.path.replace(/\\\\/g, '/'));\n-    if (extractPath.indexOf(opts.path) != 0) {\n+    const rel = path.relative(opts.path, extractPath);\n+    if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) {\n       return cb();\n     }\n \ndiff --git a/test/zipSlipSiblingPrefix.js b/test/zipSlipSiblingPrefix.js\nnew file mode 100644\nindex 0000000..2578d7e\n--- /dev/null\n+++ b/test/zipSlipSiblingPrefix.js\n@@ -0,0 +1,163 @@\n+const test = require('tap').test;\n+const fs = require('fs');\n+const path = require('path');\n+const os = require('os');\n+const { Readable } = require('stream');\n+const unzipper = require('..');\n+\n+// Compute CRC32 for STORED zip entries\n+function crc32(buf) {\n+  if (!crc32._table) {\n+    const t = crc32._table = new Uint32Array(256);\n+    for (let i = 0; i < 256; i++) {\n+      let c = i;\n+      for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);\n+      t[i] = c;\n+    }\n+  }\n+  let crc = 0xFFFFFFFF;\n+  for (let i = 0; i < buf.length; i++) crc = crc32._table[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);\n+  return (crc ^ 0xFFFFFFFF) >>> 0;\n+}\n+\n+// Build a minimal STORED zip containing a single entry\n+function makeZip(entryPath, content) {\n+  const data = Buffer.from(content);\n+  const name = Buffer.from(entryPath);\n+  const crc = crc32(data);\n+\n+  const local = Buffer.alloc(30 + name.length + data.length);\n+  local.writeUInt32LE(0x04034b50, 0);\n+  local.writeUInt16LE(20, 4);\n+  local.writeUInt16LE(0, 6);\n+  local.writeUInt16LE(0, 8);\n+  local.writeUInt16LE(0, 10);\n+  local.writeUInt16LE(0, 12);\n+  local.writeUInt32LE(crc, 14);\n+  local.writeUInt32LE(data.length, 18);\n+  local.writeUInt32LE(data.length, 22);\n+  local.writeUInt16LE(name.length, 26);\n+  local.writeUInt16LE(0, 28);\n+  name.copy(local, 30);\n+  data.copy(local, 30 + name.length);\n+\n+  const cdOffset = local.length;\n+  const cd = Buffer.alloc(46 + name.length);\n+  cd.writeUInt32LE(0x02014b50, 0);\n+  cd.writeUInt16LE(20, 4);\n+  cd.writeUInt16LE(20, 6);\n+  cd.writeUInt16LE(0, 8);\n+  cd.writeUInt16LE(0, 10);\n+  cd.writeUInt16LE(0, 12);\n+  cd.writeUInt16LE(0, 14);\n+  cd.writeUInt32LE(crc, 16);\n+  cd.writeUInt32LE(data.length, 20);\n+  cd.writeUInt32LE(data.length, 24);\n+  cd.writeUInt16LE(name.length, 28);\n+  cd.writeUInt16LE(0, 30);\n+  cd.writeUInt16LE(0, 32);\n+  cd.writeUInt16LE(0, 34);\n+  cd.writeUInt16LE(0, 36);\n+  cd.writeUInt32LE(0, 38);\n+  cd.writeUInt32LE(0, 42);\n+  name.copy(cd, 46);\n+\n+  const eocd = Buffer.alloc(22);\n+  eocd.writeUInt32LE(0x06054b50, 0);\n+  eocd.writeUInt16LE(0, 4);\n+  eocd.writeUInt16LE(0, 6);\n+  eocd.writeUInt16LE(1, 8);\n+  eocd.writeUInt16LE(1, 10);\n+  eocd.writeUInt32LE(cd.length, 12);\n+  eocd.writeUInt32LE(cdOffset, 16);\n+  eocd.writeUInt16LE(0, 20);\n+\n+  return Buffer.concat([local, cd, eocd]);\n+}\n+\n+let _seq = 0;\n+function makeTempDir() {\n+  const dir = path.join(os.tmpdir(), 'unzipper-zipslip-' + process.pid + '-' + (++_seq));\n+  fs.mkdirSync(dir, { recursive: true });\n+  return dir;\n+}\n+\n+test('Extract blocks sibling-prefix path traversal via unzipper.Extract', function(t) {\n+  const tmpDir = makeTempDir();\n+  const dest = path.join(tmpDir, 'dest');\n+  const sibling = path.join(tmpDir, 'dest-evil');\n+  fs.mkdirSync(dest);\n+\n+  const zip = makeZip('../dest-evil/escaped.txt', 'pwned');\n+  const src = new Readable({ read() {} });\n+  src.push(zip);\n+  src.push(null);\n+\n+  const extractor = src.pipe(unzipper.Extract({ path: dest }));\n+  extractor.on('close', function() {\n+    t.notOk(fs.existsSync(path.join(sibling, 'escaped.txt')), 'file must not escape to sibling directory');\n+    t.end();\n+  });\n+  extractor.on('error', function() {\n+    t.notOk(fs.existsSync(path.join(sibling, 'escaped.txt')), 'file must not escape to sibling directory');\n+    t.end();\n+  });\n+});\n+\n+test('Extract allows normal entries within destination', function(t) {\n+  const tmpDir = makeTempDir();\n+  const dest = path.join(tmpDir, 'dest');\n+  fs.mkdirSync(dest);\n+\n+  const zip = makeZip('subdir/file.txt', 'hello');\n+  const src = new Readable({ read() {} });\n+  src.push(zip);\n+  src.push(null);\n+\n+  const extractor = src.pipe(unzipper.Extract({ path: dest }));\n+  extractor.on('close', function() {\n+    t.ok(fs.existsSync(path.join(dest, 'subdir', 'file.txt')), 'normal entry must be extracted');\n+    t.end();\n+  });\n+  extractor.on('error', t.fail.bind(t));\n+});\n+\n+test('Open.extract blocks sibling-prefix path traversal', function(t) {\n+  const tmpDir = makeTempDir();\n+  const dest = path.join(tmpDir, 'dest');\n+  const sibling = path.join(tmpDir, 'dest-evil');\n+  fs.mkdirSync(dest);\n+\n+  const zip = makeZip('../dest-evil/escaped.txt', 'pwned');\n+\n+  unzipper.Open.buffer(zip)\n+    .then(function(d) {\n+      return d.extract({ path: dest });\n+    })\n+    .then(function() {\n+      t.notOk(fs.existsSync(path.join(sibling, 'escaped.txt')), 'file must not escape to sibling directory');\n+      t.end();\n+    })\n+    .catch(function() {\n+      t.notOk(fs.existsSync(path.join(sibling, 'escaped.txt')), 'file must not escape to sibling directory');\n+      t.end();\n+    });\n+});\n+\n+test('Open.extract allows normal entries within destination', function(t) {\n+  const tmpDir = makeTempDir();\n+  const dest = path.join(tmpDir, 'dest');\n+  fs.mkdirSync(dest);\n+\n+  const zip = makeZip('subdir/file.txt', 'hello');\n+\n+  unzipper.Open.buffer(zip)\n+    .then(function(d) {\n+      return d.extract({ path: dest });\n+    })\n+    .then(function() {\n+      t.ok(fs.existsSync(path.join(dest, 'subdir', 'file.txt')), 'normal entry must be extracted');\n+      t.end();\n+    })\n+    .catch(t.fail.bind(t));\n+});\n"
+  },
+  {
+    "ghsa_id": "GHSA-hmj2-jgmw-v4m4",
+    "cve_id": "CVE-2026-142650",
+    "summary": "Laravel: SQL Injection in Laravel PostgreSQL Query Grammar",
+    "severity": "medium",
+    "cvss": 5.9,
+    "cwes": [
+      "CWE-89"
+    ],
+    "ecosystems": [
+      "composer"
+    ],
+    "commit": {
+      "owner": "laravel",
+      "repo": "framework",
+      "sha": "344fcc35a76eb294aeb67ac4b1b9c5b25d2a38f6"
+    },
+    "files_changed": 2,
+    "diff": "diff --git a/src/Illuminate/Database/Query/Grammars/PostgresGrammar.php b/src/Illuminate/Database/Query/Grammars/PostgresGrammar.php\nindex 3aa18bf08be9..59d216d8bceb 100755\n--- a/src/Illuminate/Database/Query/Grammars/PostgresGrammar.php\n+++ b/src/Illuminate/Database/Query/Grammars/PostgresGrammar.php\n@@ -780,9 +780,17 @@ protected function wrapJsonPathAttributes($path)\n             ->map(fn ($attribute) => $this->parseJsonPathArrayKeys($attribute))\n             ->collapse()\n             ->map(function ($attribute) use ($quote) {\n-                return filter_var($attribute, FILTER_VALIDATE_INT) !== false\n-                    ? $attribute\n-                    : $quote.$attribute.$quote;\n+                if (filter_var($attribute, FILTER_VALIDATE_INT) !== false) {\n+                    return $attribute;\n+                }\n+\n+                $attribute = str_replace(\"'\", \"''\", $attribute);\n+\n+                if ($quote !== \"'\") {\n+                    $attribute = str_replace($quote, $quote.$quote, $attribute);\n+                }\n+\n+                return $quote.$attribute.$quote;\n             })\n             ->all();\n     }\ndiff --git a/tests/Database/DatabaseQueryBuilderTest.php b/tests/Database/DatabaseQueryBuilderTest.php\nindex bedc308138b1..198360e07063 100755\n--- a/tests/Database/DatabaseQueryBuilderTest.php\n+++ b/tests/Database/DatabaseQueryBuilderTest.php\n@@ -5623,6 +5623,36 @@ public function testJsonPathEscaping()\n         $this->assertEquals($expectedWithJsonEscaped, $builder->toSql());\n     }\n \n+    public function testPostgresJsonPathEscaping()\n+    {\n+        $builder = $this->getPostgresBuilder();\n+        $builder->select(\"json->'))#\");\n+        $this->assertSame('select \"json\"->>\\'\\'\\'))#\\'', $builder->toSql());\n+\n+        $builder = $this->getPostgresBuilder();\n+        $builder->select('*')->from('users')->where(\"json->'))#\", '=', 1);\n+        $this->assertSame('select * from \"users\" where \"json\"->>\\'\\'\\'))#\\' = ?', $builder->toSql());\n+\n+        $builder = $this->getPostgresBuilder();\n+        $builder->select('*')->from('users')->orderBy(\"json->'))#\");\n+        $this->assertSame('select * from \"users\" order by \"json\"->>\\'\\'\\'))#\\' asc', $builder->toSql());\n+\n+        $builder = $this->getPostgresBuilder();\n+        $builder->select('*')->from('users')->whereJsonLength(\"json->'))#\", 1);\n+        $this->assertSame('select * from \"users\" where jsonb_array_length((\"json\"->\\'\\'\\'))#\\')::jsonb) = ?', $builder->toSql());\n+    }\n+\n+    public function testPostgresUpdateJsonPathEscaping()\n+    {\n+        // The update path delimits its attributes with double quotes, but the\n+        // resulting path is still nested within a single quoted string literal,\n+        // so single quotes must be escaped there as well...\n+        $builder = $this->getPostgresBuilder();\n+        $builder->getConnection()->shouldReceive('update')\n+            ->with('update \"users\" set \"options\" = jsonb_set(\"options\"::jsonb, \\'{\"\\'\\'))#\"}\\', ?)', ['\"John\"']);\n+        $builder->from('users')->update([\"options->'))#\" => 'John']);\n+    }\n+\n     public function testMySqlWrappingJson()\n     {\n         $builder = $this->getMySqlBuilder();\n"
+  }
+]

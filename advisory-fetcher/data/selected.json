@@ -1,0 +1,120 @@
+[
+  {
+    "ghsa_id": "GHSA-hmj2-jgmw-v4m4",
+    "cve_id": "CVE-2026-142650",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-89"
+    ],
+    "cvss": 5.9,
+    "files_changed": 2,
+    "summary": "Laravel: SQL Injection in Laravel PostgreSQL Query Grammar"
+  },
+  {
+    "ghsa_id": "GHSA-r7h9-qx4h-77j5",
+    "cve_id": "CVE-2026-77378",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-89"
+    ],
+    "cvss": 6.5,
+    "files_changed": 2,
+    "summary": "Bolt ListFormatHelper SQL injection"
+  },
+  {
+    "ghsa_id": "GHSA-x9rp-7wh3-2rj5",
+    "cve_id": "CVE-2026-44265",
+    "ecosystem": "npm",
+    "cwes": [
+      "CWE-20",
+      "CWE-89",
+      "CWE-94",
+      "CWE-749"
+    ],
+    "cvss": 7.4,
+    "files_changed": 3,
+    "summary": "Elo backends have code injection via unvalidated emission of programmatic AST fields"
+  },
+  {
+    "ghsa_id": "GHSA-pj7x-6wpf-pgvp",
+    "cve_id": "CVE-2026-105856",
+    "ecosystem": "npm",
+    "cwes": [
+      "CWE-89"
+    ],
+    "cvss": null,
+    "files_changed": 3,
+    "summary": "Payload: SQL injection in SQLite/Postgres"
+  },
+  {
+    "ghsa_id": "GHSA-mrvp-7wmx-5m4h",
+    "cve_id": "CVE-2026-107844",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-22"
+    ],
+    "cvss": 5.3,
+    "files_changed": 2,
+    "summary": "Contao: Path traversal in the images controller"
+  },
+  {
+    "ghsa_id": "GHSA-g4c3-4g96-6g4m",
+    "cve_id": "CVE-2026-45140",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-22",
+      "CWE-94",
+      "CWE-219",
+      "CWE-434"
+    ],
+    "cvss": 9.8,
+    "files_changed": 2,
+    "summary": "Chamilo LMS CStudio upload flow allows unauthenticated remote code execution"
+  },
+  {
+    "ghsa_id": "GHSA-2756-j7rr-9464",
+    "cve_id": "CVE-2026-59972",
+    "ecosystem": "npm",
+    "cwes": [
+      "CWE-22"
+    ],
+    "cvss": 8.1,
+    "files_changed": 3,
+    "summary": "unzipper: Zip Slip Arbitrary File Write via Sibling-Prefix Path Validation Bypass"
+  },
+  {
+    "ghsa_id": "GHSA-mhqm-9wj8-w7r4",
+    "cve_id": "CVE-2026-140244",
+    "ecosystem": "npm",
+    "cwes": [
+      "CWE-22",
+      "CWE-59"
+    ],
+    "cvss": null,
+    "files_changed": 3,
+    "summary": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)"
+  },
+  {
+    "ghsa_id": "GHSA-h746-qpxh-ph7g",
+    "cve_id": "CVE-2026-65973",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-78"
+    ],
+    "cvss": 6.4,
+    "files_changed": 1,
+    "summary": "laradocs  Command injection via unescaped Node.js binary path in KaTeX SSR"
+  },
+  {
+    "ghsa_id": "GHSA-p79r-mf8q-r78h",
+    "cve_id": "CVE-2026-137190",
+    "ecosystem": "npm",
+    "cwes": [
+      "CWE-78",
+      "CWE-95"
+    ],
+    "cvss": 7.0,
+    "files_changed": 1,
+    "summary": "Vite+: Shell Command Injection via an Unvalidated Registry Version String"
+  }
+]

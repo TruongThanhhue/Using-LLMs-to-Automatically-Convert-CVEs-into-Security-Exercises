@@ -1,0 +1,95 @@
+[
+  {
+    "ghsa_id": "GHSA-m5w3-5gq7-2crg",
+    "cve_id": "CVE-2026-91110",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-79"
+    ],
+    "cvss": 5.4,
+    "files_changed": 2,
+    "summary": "silverstripe/framework allows stored cross-site scripting through control bytes in URL schemes"
+  },
+  {
+    "ghsa_id": "GHSA-9966-43cq-4mpr",
+    "cve_id": "CVE-2026-142638",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-79"
+    ],
+    "cvss": 4.2,
+    "files_changed": 3,
+    "summary": "Laravel: Unescaped bound attributes on Blade dynamic components that resolve to class-based components"
+  },
+  {
+    "ghsa_id": "GHSA-3q6c-wfxw-7hj6",
+    "cve_id": "CVE-2026-94599",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-79",
+      "CWE-174"
+    ],
+    "cvss": 6.1,
+    "files_changed": 2,
+    "summary": "NukeViet CMS: Reflected XSS in news module search via double URL decoding of the q parameter"
+  },
+  {
+    "ghsa_id": "GHSA-p7cw-whjw-crcm",
+    "cve_id": "CVE-2026-94598",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-79"
+    ],
+    "cvss": 8.2,
+    "files_changed": 2,
+    "summary": "NukeViet CMS: Stored XSS via internal marker injection in iframe srcdoc sanitization"
+  },
+  {
+    "ghsa_id": "GHSA-cp55-wmv6-wxpp",
+    "cve_id": "CVE-2026-94567",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-79",
+      "CWE-434",
+      "CWE-436"
+    ],
+    "cvss": 9.3,
+    "files_changed": 2,
+    "summary": "NukeViet CMS: Stored XSS via internal DTD entities in SVG uploads"
+  },
+  {
+    "ghsa_id": "GHSA-7pv3-g7fw-7xhq",
+    "cve_id": "CVE-2026-94564",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-79",
+      "CWE-172",
+      "CWE-184"
+    ],
+    "cvss": 8.2,
+    "files_changed": 2,
+    "summary": "NukeViet CMS: Unauthenticated Stored XSS in the Contact Module via HTML Sanitizer Bypass"
+  },
+  {
+    "ghsa_id": "GHSA-662q-v5rm-78gm",
+    "cve_id": "CVE-2026-94565",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-79"
+    ],
+    "cvss": 9.3,
+    "files_changed": 3,
+    "summary": "NukeViet CMS: Unauthenticated Stored XSS in the Contact Module"
+  },
+  {
+    "ghsa_id": "GHSA-h57j-5f5m-789v",
+    "cve_id": "CVE-2026-104884",
+    "ecosystem": "composer",
+    "cwes": [
+      "CWE-79"
+    ],
+    "cvss": 5.4,
+    "files_changed": 1,
+    "summary": "contao/core-bundle: Cross-site scripting in the frontend search results"
+  }
+]

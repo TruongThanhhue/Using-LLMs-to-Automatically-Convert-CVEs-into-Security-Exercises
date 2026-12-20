@@ -1,0 +1,14 @@
+{
+  "type": "object",
+  "required": ["lab_title", "language", "vuln_files", "patched_files", "dockerfile", "exploit_py", "flag", "notes"],
+  "properties": {
+    "lab_title": {"type": "string"},
+    "language": {"enum": ["php", "node"]},
+    "vuln_files": {"type": "object", "additionalProperties": {"type": "string"}},
+    "patched_files": {"type": "object", "additionalProperties": {"type": "string"}},
+    "dockerfile": {"type": "string"},
+    "exploit_py": {"type": "string"},
+    "flag": {"type": "string", "pattern": "^FLAG\\{[A-Za-z0-9_]{8,40}\\}$"},
+    "notes": {"type": "string"}
+  }
+}

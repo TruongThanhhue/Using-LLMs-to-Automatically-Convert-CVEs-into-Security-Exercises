@@ -1,0 +1,20 @@
+{
+  "ghsa_id": "GHSA-h746-qpxh-ph7g",
+  "cve_id": "CVE-2026-65973",
+  "summary": "laradocs  Command injection via unescaped Node.js binary path in KaTeX SSR",
+  "severity": "medium",
+  "cvss": 6.4,
+  "cwes": [
+    "CWE-78"
+  ],
+  "ecosystems": [
+    "composer"
+  ],
+  "commit": {
+    "owner": "PeteBishwhip",
+    "repo": "laradocs",
+    "sha": "100cb1e83920b8d3c9d8d53f98712df80df99435"
+  },
+  "files_changed": 1,
+  "diff": "diff --git a/src/Extensions/KatexExtension.php b/src/Extensions/KatexExtension.php\nindex 03724b9..2b89ada 100644\n--- a/src/Extensions/KatexExtension.php\n+++ b/src/Extensions/KatexExtension.php\n@@ -263,7 +263,7 @@ private function spawnNode(string $input): ?string\n         }\n \n         $node = $this->nodeBin ?? 'node';\n-        $cmd = $node . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($input);\n+        $cmd = escapeshellarg($node) . ' ' . escapeshellarg($tmpFile) . ' ' . escapeshellarg($input);\n         $descriptors = [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']];\n         $proc = proc_open($cmd, $descriptors, $pipes);\n \n"
+}

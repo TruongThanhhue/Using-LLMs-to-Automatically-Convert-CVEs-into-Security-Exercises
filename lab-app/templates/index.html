@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>CVE2Lab - Thực hành phân tích bản tin {{ data.cve_id }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; background: #f8fafc; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; background: #fff; }
+    th, td { border: 1px solid #d0d7de; padding: 0.6rem; text-align: left; }
+    th { background: #eef2f6; }
+    .btn { background: #0f766e; color: #fff; border: none; padding: 0.65rem 1.25rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .alert-ok { background: #dcfce7; border: 1px solid #16a34a; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    .alert-err { background: #fee2e2; border: 1px solid #dc2626; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    label.option { display: block; margin: 0.45rem 0; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Bài thực hành {{ lab_id }} • Bản tin {{ data.cve_id }}</h2>
+
+  {% if result %}
+    <div class="{{ 'alert-ok' if result.ok else 'alert-err' }}">
+      <strong>{{ result.message }}</strong>
+      {% if result.flag %}
+        <div style="margin-top: 0.5rem; font-family: monospace; font-size: 1.1rem;">{{ result.flag }}</div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <h3>1. Thông tin bản tin bảo mật</h3>
+    <p><strong>Mã CVE / GHSA:</strong> {{ data.cve_id }} ({{ data.ghsa_id }}) • <strong>Mức độ:</strong> {{ data.severity }}</p>
+    <p><strong>Tóm tắt:</strong> {{ data.summary }}</p>
+    <p style="white-space: pre-wrap; font-size: 0.92rem;">{{ data.description }}</p>
+  </div>
+
+  <form method="POST" action="/submit">
+    <div class="card">
+      <h3>2. Danh sách dịch vụ đang triển khai trên hệ thống</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Chọn</th>
+            <th>Mã</th>
+            <th>Tên dịch vụ</th>
+            <th>Phiên bản</th>
+            <th>Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for svc in data.services %}
+          <tr>
+            <td><input type="radio" name="service_id" value="{{ svc.id }}"></td>
+            <td>{{ svc.id }}</td>
+            <td>{{ svc.name }}</td>
+            <td>{{ svc.version }}</td>
+            <td>{{ svc.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <h3>3. Chọn căn cứ kỹ thuật</h3>
+      {% for r in data.reasons %}
+        <label class="option">
+          <input type="radio" name="reason_id" value="{{ r.id }}"> {{ r.label }}
+        </label>
+      {% endfor %}
+
+      <div style="margin-top: 1.2rem;">
+        <button type="submit" class="btn">Nộp bài kiểm tra</button>
+      </div>
+    </div>
+  </form>
+</body>
+</html>

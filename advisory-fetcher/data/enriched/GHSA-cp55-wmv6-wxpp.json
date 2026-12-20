@@ -1,0 +1,22 @@
+{
+  "ghsa_id": "GHSA-cp55-wmv6-wxpp",
+  "cve_id": "CVE-2026-94567",
+  "summary": "NukeViet CMS: Stored XSS via internal DTD entities in SVG uploads",
+  "severity": "critical",
+  "cvss": 9.3,
+  "cwes": [
+    "CWE-79",
+    "CWE-434",
+    "CWE-436"
+  ],
+  "ecosystems": [
+    "composer"
+  ],
+  "commit": {
+    "owner": "nukeviet",
+    "repo": "nukeviet",
+    "sha": "912823e2581afc23dc39dabdb7d94c718efc78f6"
+  },
+  "files_changed": 2,
+  "diff": "diff --git a/CHANGELOG.txt b/CHANGELOG.txt\nindex 63b7dd53d2..f9b85e38d8 100644\n--- a/CHANGELOG.txt\n+++ b/CHANGELOG.txt\n@@ -1,6 +1,7 @@\n CHANGE LOG: NUKEVIET CMS\n http://nukeviet.vn\n NUKEVIET 4.5.12\n+- Fix a security vulnerability in the SVG file upload. Thanks Nguyễn Huy Hoàng from GitHub @hoanggxyuuki\n - Fix SSRF vulnerabilities in the upload functions, the Image class, and sitemap ping. Thanks canhieu from GitHub @canhieu.\n - Fix dangerous functions accessible via the GET method. Thanks archnexus707 from GitHub @archnexus707\n - Fix a security vulnerability in the module language write functionality. Thanks phuongmai1212 from GitHub @phuongmai1212 and AuQuangDuc from GitHub @AuQuangDuc\ndiff --git a/vendor/vinades/nukeviet/Files/Upload.php b/vendor/vinades/nukeviet/Files/Upload.php\nindex 300fa6717d..2f7a3f7d0a 100644\n--- a/vendor/vinades/nukeviet/Files/Upload.php\n+++ b/vendor/vinades/nukeviet/Files/Upload.php\n@@ -837,12 +837,17 @@ private function check_svg_tmpfile($tmp_name)\n     {\n         $this->img_info = [];\n \n+        $content = file_get_contents($tmp_name);\n+        if ($content === false) {\n+            return $this->lang['error_upload_not_image'];\n+        }\n+\n         $dom = new \\DOMDocument();\n         $prev_use_errors = libxml_use_internal_errors(true);\n         if (PHP_MAJOR_VERSION < 8) {\n             $prev_loader = libxml_disable_entity_loader(true);\n         }\n-        $loaded = $dom->load($tmp_name, LIBXML_NONET);\n+        $loaded = $dom->loadXML($content, LIBXML_NONET);\n         if (PHP_MAJOR_VERSION < 8) {\n             libxml_disable_entity_loader($prev_loader);\n         }\n@@ -853,6 +858,14 @@ private function check_svg_tmpfile($tmp_name)\n             return $this->lang['error_upload_not_image'];\n         }\n \n+        /**\n+         * Từ chối mọi SVG có khai báo DOCTYPE,\n+         * trong này chứa các thực thể có thể gây nguy hiểm không kiểm soát được\n+         */\n+        if ($dom->doctype !== null) {\n+            return $this->lang['error_upload_image_failed'];\n+        }\n+\n         $root = $dom->documentElement;\n         if (!$root || strtolower($root->localName) !== 'svg') {\n             return $this->lang['error_upload_not_image'];\n@@ -891,6 +904,17 @@ private function check_svg_tmpfile($tmp_name)\n             return $this->lang['error_upload_image_failed'];\n         }\n \n+        // Ghi lại DOM đã được chuẩn hóa\n+        $clean = $dom->saveXML();\n+        if ($clean === false or file_put_contents($tmp_name, $clean) === false) {\n+            return $this->lang['error_upload_image_failed'];\n+        }\n+\n+        // Kiểm lại lần nữa\n+        if (!$this->verify_image($tmp_name, true)) {\n+            return $this->lang['error_upload_image_failed'];\n+        }\n+\n         return '';\n     }\n \n"
+}

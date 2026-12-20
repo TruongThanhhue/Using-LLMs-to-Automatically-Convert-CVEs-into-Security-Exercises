@@ -1,0 +1,20 @@
+{
+  "ghsa_id": "GHSA-hmj2-jgmw-v4m4",
+  "cve_id": "CVE-2026-142650",
+  "summary": "Laravel: SQL Injection in Laravel PostgreSQL Query Grammar",
+  "severity": "medium",
+  "cvss": 5.9,
+  "cwes": [
+    "CWE-89"
+  ],
+  "ecosystems": [
+    "composer"
+  ],
+  "commit": {
+    "owner": "laravel",
+    "repo": "framework",
+    "sha": "344fcc35a76eb294aeb67ac4b1b9c5b25d2a38f6"
+  },
+  "files_changed": 2,
+  "diff": "diff --git a/src/Illuminate/Database/Query/Grammars/PostgresGrammar.php b/src/Illuminate/Database/Query/Grammars/PostgresGrammar.php\nindex 3aa18bf08be9..59d216d8bceb 100755\n--- a/src/Illuminate/Database/Query/Grammars/PostgresGrammar.php\n+++ b/src/Illuminate/Database/Query/Grammars/PostgresGrammar.php\n@@ -780,9 +780,17 @@ protected function wrapJsonPathAttributes($path)\n             ->map(fn ($attribute) => $this->parseJsonPathArrayKeys($attribute))\n             ->collapse()\n             ->map(function ($attribute) use ($quote) {\n-                return filter_var($attribute, FILTER_VALIDATE_INT) !== false\n-                    ? $attribute\n-                    : $quote.$attribute.$quote;\n+                if (filter_var($attribute, FILTER_VALIDATE_INT) !== false) {\n+                    return $attribute;\n+                }\n+\n+                $attribute = str_replace(\"'\", \"''\", $attribute);\n+\n+                if ($quote !== \"'\") {\n+                    $attribute = str_replace($quote, $quote.$quote, $attribute);\n+                }\n+\n+                return $quote.$attribute.$quote;\n             })\n             ->all();\n     }\ndiff --git a/tests/Database/DatabaseQueryBuilderTest.php b/tests/Database/DatabaseQueryBuilderTest.php\nindex bedc308138b1..198360e07063 100755\n--- a/tests/Database/DatabaseQueryBuilderTest.php\n+++ b/tests/Database/DatabaseQueryBuilderTest.php\n@@ -5623,6 +5623,36 @@ public function testJsonPathEscaping()\n         $this->assertEquals($expectedWithJsonEscaped, $builder->toSql());\n     }\n \n+    public function testPostgresJsonPathEscaping()\n+    {\n+        $builder = $this->getPostgresBuilder();\n+        $builder->select(\"json->'))#\");\n+        $this->assertSame('select \"json\"->>\\'\\'\\'))#\\'', $builder->toSql());\n+\n+        $builder = $this->getPostgresBuilder();\n+        $builder->select('*')->from('users')->where(\"json->'))#\", '=', 1);\n+        $this->assertSame('select * from \"users\" where \"json\"->>\\'\\'\\'))#\\' = ?', $builder->toSql());\n+\n+        $builder = $this->getPostgresBuilder();\n+        $builder->select('*')->from('users')->orderBy(\"json->'))#\");\n+        $this->assertSame('select * from \"users\" order by \"json\"->>\\'\\'\\'))#\\' asc', $builder->toSql());\n+\n+        $builder = $this->getPostgresBuilder();\n+        $builder->select('*')->from('users')->whereJsonLength(\"json->'))#\", 1);\n+        $this->assertSame('select * from \"users\" where jsonb_array_length((\"json\"->\\'\\'\\'))#\\')::jsonb) = ?', $builder->toSql());\n+    }\n+\n+    public function testPostgresUpdateJsonPathEscaping()\n+    {\n+        // The update path delimits its attributes with double quotes, but the\n+        // resulting path is still nested within a single quoted string literal,\n+        // so single quotes must be escaped there as well...\n+        $builder = $this->getPostgresBuilder();\n+        $builder->getConnection()->shouldReceive('update')\n+            ->with('update \"users\" set \"options\" = jsonb_set(\"options\"::jsonb, \\'{\"\\'\\'))#\"}\\', ?)', ['\"John\"']);\n+        $builder->from('users')->update([\"options->'))#\" => 'John']);\n+    }\n+\n     public function testMySqlWrappingJson()\n     {\n         $builder = $this->getMySqlBuilder();\n"
+}

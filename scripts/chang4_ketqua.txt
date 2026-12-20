@@ -1,0 +1,7 @@
+PASS  U1: không token (=403)
+PASS  U1: token đoán (4) (=403)
+PASS  U1: token sai (=403)
+FAIL  U1: token đúng (kỳ vọng 302, nhận 403)
+FAIL  U2: token đúng (kỳ vọng 302, nhận 403)
+FAIL  Token U2 trên cổng U1 (kỳ vọng 403, nhận 302)
+FAIL  Token U1 trên cổng U2 (kỳ vọng 403, nhận 302)
