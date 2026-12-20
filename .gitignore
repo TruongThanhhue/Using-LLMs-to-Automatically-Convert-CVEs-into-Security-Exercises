@@ -3,4 +3,3 @@ cm-data/
 *.log
 __pycache__/
 .env
-CTFd/
